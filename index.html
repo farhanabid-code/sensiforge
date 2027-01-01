@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SensiForge — PUBG Mobile Sensitivity Lab</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><span></span></div>
+    <div class="brand-text"><strong>SENSIFORGE</strong><small>PUBG Mobile Sensitivity Lab</small></div>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <button type="button" data-action="nav" data-view="lab" class="active">Sensitivity Lab</button>
+    <button type="button" data-action="nav" data-view="devices">Devices</button>
+    <button type="button" data-action="nav" data-view="compare">Compare</button>
+    <button type="button" data-action="nav" data-view="training">Training</button>
+    <button type="button" data-action="nav" data-view="saved">Saved</button>
+  </nav>
+  <div class="engine-status" id="engineStatus">Offline engine ready</div>
+</header>
+
+<main>
+  <!-- ============ WIZARD ============ -->
+  <section class="view active" id="view-lab">
+    <div class="page-head">
+      <p class="eyebrow">Unofficial tuning tool</p>
+      <h1>Find your sensitivity.</h1>
+      <p class="lede">Answer three short steps. SensiForge researches your device, analyses its PUBG Mobile FPS, and builds a complete setup for your play style.</p>
+    </div>
+
+    <ol class="stepper" id="stepper" aria-label="Progress">
+      <li data-step-indicator="1"><span class="step-num">1</span><span class="step-label">Device</span></li>
+      <li data-step-indicator="2"><span class="step-num">2</span><span class="step-label">Research</span></li>
+      <li data-step-indicator="3"><span class="step-num">3</span><span class="step-label">Player</span></li>
+      <li data-step-indicator="4"><span class="step-num">4</span><span class="step-label">Generate</span></li>
+      <li data-step-indicator="5"><span class="step-num">5</span><span class="step-label">Sensitivity</span></li>
+    </ol>
+
+    <!-- STEP 1 : DEVICE -->
+    <div class="panel wizard-step" id="step-1">
+      <p class="step-kicker">Step 1 of 3 — Device</p>
+      <h2><label for="deviceInput">What is your device?</label></h2>
+      <p class="hint">Start typing your phone or tablet name and select it, or enter any device name and we will research it.</p>
+      <div class="device-entry">
+        <input id="deviceInput" type="text" autocomplete="off" spellcheck="false"
+               placeholder="e.g. Tecno Camon 18P, iPhone 13, Redmi Note 13 Pro">
+        <div class="suggestions" id="suggestions" hidden></div>
+      </div>
+      <p class="field-error" id="deviceError" role="alert" hidden>Select or enter your device to continue.</p>
+      <div class="selected-device" id="selectedDevice" hidden></div>
+
+      <p class="group-label">Popular devices</p>
+      <div class="chip-row" id="popularChips"></div>
+
+      <button type="button" class="text-btn" data-action="toggle-custom">Device not listed? Build a custom device</button>
+      <div class="custom-box" id="customBox" hidden>
+        <div class="form-grid">
+          <label>Device name<input id="customName" type="text" placeholder="My Phone X"></label>
+          <label>Screen size (inches)<input id="customScreen" type="number" step="0.1" min="4" max="14" value="6.7"></label>
+          <label>Refresh rate (Hz)
+            <select id="customRefresh"><option>60</option><option>90</option><option selected>120</option><option>144</option><option>165</option></select>
+          </label>
+          <label>Performance tier
+            <select id="customTier"><option value="low">Low</option><option value="mid" selected>Mid</option><option value="high">High</option><option value="flagship">Flagship</option></select>
+          </label>
+          <label>Gyroscope
+            <select id="customGyro"><option value="none">None</option><option value="basic">Basic</option><option value="good" selected>Good</option><option value="excellent">Excellent</option></select>
+          </label>
+          <label>RAM (GB)<input id="customRam" type="number" min="2" max="24" value="8"></label>
+        </div>
+        <button type="button" class="btn" data-action="apply-custom">Use custom device</button>
+      </div>
+
+      <div class="wizard-actions">
+        <span></span>
+        <button type="button" class="btn primary" id="toResearchBtn" data-action="to-research" disabled>Research my device</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 : RESEARCH -->
+    <div class="panel wizard-step" id="step-2" hidden>
+      <p class="step-kicker">Step 2 of 3 — Device research</p>
+      <h2 id="researchTitle">Analysing your device</h2>
+      <div class="research-status" id="researchStatus">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="researchStatusText">Checking PUBG Mobile FPS support…</span>
+      </div>
+      <div id="researchBody" hidden>
+        <div class="spec-grid">
+          <div class="spec spec-main"><span class="spec-label">PUBG Mobile FPS</span><strong id="specFps">—</strong></div>
+          <div class="spec"><span class="spec-label">Refresh rate</span><strong id="specRefresh">—</strong></div>
+          <div class="spec"><span class="spec-label">Screen</span><strong id="specScreen">—</strong></div>
+          <div class="spec"><span class="spec-label">Gyroscope</span><strong id="specGyro">—</strong></div>
+          <div class="spec"><span class="spec-label">Confidence</span><strong id="specConfidence">—</strong></div>
+          <div class="spec"><span class="spec-label">Source</span><strong id="specMode">—</strong></div>
+        </div>
+        <p class="evidence" id="researchEvidence"></p>
+        <div class="source-list" id="researchSources"></div>
+        <div class="fps-correct">
+          <label for="fpsOverride">FPS not correct? Set it manually</label>
+          <select id="fpsOverride">
+            <option value="">Use researched FPS</option>
+            <option value="20">20 FPS</option>
+            <option value="30">30 FPS</option>
+            <option value="40">40 FPS</option>
+            <option value="60">60 FPS</option>
+            <option value="90">90 FPS</option>
+            <option value="120">120 FPS</option>
+          </select>
+          <span class="fps-used" id="fpsUsed"></span>
+        </div>
+      </div>
+      <div class="wizard-actions">
+        <button type="button" class="btn ghost" data-action="back" data-to="1">Back</button>
+        <button type="button" class="btn primary" id="toPlayerBtn" data-action="to-player" disabled>Continue</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 : PLAYER -->
+    <div class="panel wizard-step" id="step-3" hidden>
+      <p class="step-kicker">Step 3 of 3 — Player profile</p>
+      <h2>How do you play?</h2>
+      <p class="hint" id="playerSummary"></p>
+
+      <p class="group-label">Quick presets <span class="group-note">(optional)</span></p>
+      <div class="chip-row" id="presetBox"></div>
+
+      <div class="option-groups">
+        <fieldset class="option-group">
+          <legend>Play style</legend>
+          <div class="segmented" data-field="style">
+            <button type="button" data-action="option" data-field="style" data-value="rusher">Rusher</button>
+            <button type="button" data-action="option" data-field="style" data-value="balanced">Balanced</button>
+            <button type="button" data-action="option" data-field="style" data-value="sniper">Sniper</button>
+            <button type="button" data-action="option" data-field="style" data-value="igl">IGL</button>
+            <button type="button" data-action="option" data-field="style" data-value="camper" title="Bushes are your home, patience is your weapon">Camper</button>
+          </div>
+          <p class="style-note" id="styleNote"></p>
+        </fieldset>
+        <fieldset class="option-group">
+          <legend>Finger claw</legend>
+          <div class="segmented" data-field="claw">
+            <button type="button" data-action="option" data-field="claw" data-value="2">2 Finger</button>
+            <button type="button" data-action="option" data-field="claw" data-value="3">3 Finger</button>
+            <button type="button" data-action="option" data-field="claw" data-value="4">4 Finger</button>
+            <button type="button" data-action="option" data-field="claw" data-value="5">5 Finger</button>
+          </div>
+        </fieldset>
+        <fieldset class="option-group">
+          <legend>Gyroscope mode</legend>
+          <div class="segmented" data-field="gyroMode">
+            <button type="button" data-action="option" data-field="gyroMode" data-value="always">Always On</button>
+            <button type="button" data-action="option" data-field="gyroMode" data-value="scope">Scope On</button>
+            <button type="button" data-action="option" data-field="gyroMode" data-value="off">Off</button>
+          </div>
+        </fieldset>
+        <fieldset class="option-group">
+          <legend>Experience</legend>
+          <div class="segmented" data-field="experience">
+            <button type="button" data-action="option" data-field="experience" data-value="beginner">Beginner</button>
+            <button type="button" data-action="option" data-field="experience" data-value="intermediate">Intermediate</button>
+            <button type="button" data-action="option" data-field="experience" data-value="advanced">Advanced</button>
+            <button type="button" data-action="option" data-field="experience" data-value="pro">Pro</button>
+          </div>
+        </fieldset>
+        <fieldset class="option-group">
+          <legend>Recoil preference</legend>
+          <div class="segmented" data-field="recoil">
+            <button type="button" data-action="option" data-field="recoil" data-value="stable">Zero Recoil</button>
+            <button type="button" data-action="option" data-field="recoil" data-value="balanced">Balanced</button>
+            <button type="button" data-action="option" data-field="recoil" data-value="flick">Fast Flick</button>
+          </div>
+        </fieldset>
+        <fieldset class="option-group">
+          <legend>Scope preference</legend>
+          <div class="segmented" data-field="scopePref">
+            <button type="button" data-action="option" data-field="scopePref" data-value="close">Close Range</button>
+            <button type="button" data-action="option" data-field="scopePref" data-value="balanced">Balanced</button>
+            <button type="button" data-action="option" data-field="scopePref" data-value="long">Long Range</button>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="feel-row">
+        <label for="feel">Sensitivity feel</label>
+        <span class="feel-end">Slow / Stable</span>
+        <input id="feel" type="range" min="-50" max="50" step="1" value="0">
+        <span class="feel-end">Fast / Flicky</span>
+        <output id="feelLabel">0 · Balanced</output>
+      </div>
+
+      <div class="wizard-actions">
+        <button type="button" class="btn ghost" data-action="back" data-to="2">Back</button>
+        <button type="button" class="btn primary big" data-action="generate">Generate sensitivity</button>
+      </div>
+    </div>
+
+    <!-- STEP 4 : ANALYSING -->
+    <div class="panel wizard-step analysing" id="step-4" hidden>
+      <p class="step-kicker">Generating</p>
+      <h2>Building your setup</h2>
+      <div class="progress-track"><div class="progress-fill" id="genProgress"></div></div>
+      <ul class="gen-checklist" id="genChecklist">
+        <li data-gen-item>Reading device profile</li>
+        <li data-gen-item>Applying FPS analysis</li>
+        <li data-gen-item>Tuning camera and ADS</li>
+        <li data-gen-item>Calibrating gyroscope</li>
+      </ul>
+    </div>
+
+    <!-- STEP 5 : RESULT (populated only after generation) -->
+    <div class="wizard-step" id="step-5" hidden>
+      <div id="resultMount"></div>
+    </div>
+  </section>
+
+  <!-- ============ DEVICES ============ -->
+  <section class="view" id="view-devices">
+    <div class="page-head">
+      <p class="eyebrow">Device database</p>
+      <h1>Devices</h1>
+      <p class="lede">Browse the built-in database. Select a device to start the setup with it. Specifications are approximate and used for tuning guidance.</p>
+    </div>
+    <div class="toolbar">
+      <input id="browseSearch" type="text" placeholder="Search devices" autocomplete="off">
+      <select id="brandFilter" aria-label="Brand"></select>
+      <span class="toolbar-note" id="deviceCount"></span>
+    </div>
+    <div class="device-grid" id="deviceGrid"></div>
+  </section>
+
+  <!-- ============ COMPARE ============ -->
+  <section class="view" id="view-compare">
+    <div class="page-head">
+      <p class="eyebrow">Secondary tool</p>
+      <h1>Compare devices</h1>
+      <p class="lede">See how the same player profile translates across two devices.</p>
+    </div>
+    <div class="panel" id="compareGate">
+      <h2>Generate your sensitivity first</h2>
+      <p class="hint">Comparison unlocks after you complete the Sensitivity Lab, so your player profile is used for a fair comparison.</p>
+      <button type="button" class="btn primary" data-action="nav" data-view="lab">Go to Sensitivity Lab</button>
+    </div>
+    <div class="panel" id="compareTool" hidden>
+      <div class="form-grid two">
+        <label>Device A<select id="compareA"></select></label>
+        <label>Device B<select id="compareB"></select></label>
+      </div>
+      <button type="button" class="btn primary" data-action="compare">Compare</button>
+      <div class="compare-grid" id="compareResult"></div>
+    </div>
+  </section>
+
+  <!-- ============ TRAINING ============ -->
+  <section class="view" id="view-training">
+    <div class="page-head">
+      <p class="eyebrow">Secondary tool</p>
+      <h1>Training ground</h1>
+      <p class="lede">Calibrate your flick speed, then fine-tune the generated setup with a short routine.</p>
+    </div>
+    <div class="panel">
+      <h2>Flick calibration</h2>
+      <p class="hint">Tap each target as fast and accurately as you can. The result adjusts your sensitivity feel on the next generation.</p>
+      <div class="cal-arena" id="calArena"><span class="arena-empty">Calibration arena</span></div>
+      <div class="row-between">
+        <p class="note" id="calResult">Not calibrated yet.</p>
+        <button type="button" class="btn primary" data-action="start-calibration">Start calibration</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="row-between">
+        <h2>Tuning routine</h2>
+        <span class="note" id="trainingProgress"></span>
+      </div>
+      <div id="trainingList"></div>
+      <button type="button" class="btn ghost" data-action="reset-training">Reset checklist</button>
+    </div>
+    <div class="panel">
+      <h2>Rate your current setup</h2>
+      <div class="stars" id="stars">
+        <button type="button" data-action="rate" data-rating="1" aria-label="1 star">★</button>
+        <button type="button" data-action="rate" data-rating="2" aria-label="2 stars">★</button>
+        <button type="button" data-action="rate" data-rating="3" aria-label="3 stars">★</button>
+        <button type="button" data-action="rate" data-rating="4" aria-label="4 stars">★</button>
+        <button type="button" data-action="rate" data-rating="5" aria-label="5 stars">★</button>
+      </div>
+      <p class="note" id="feedbackNote">Your rating helps judge whether this setup style suits you.</p>
+    </div>
+  </section>
+
+  <!-- ============ SAVED ============ -->
+  <section class="view" id="view-saved">
+    <div class="page-head">
+      <p class="eyebrow">Secondary tool</p>
+      <h1>Saved profiles</h1>
+      <p class="lede">Setups you saved from the result screen.</p>
+    </div>
+    <div class="panel" id="savedGate">
+      <h2>Generate your sensitivity first</h2>
+      <p class="hint">Saved profiles unlock after you complete the Sensitivity Lab in this session.</p>
+      <button type="button" class="btn primary" data-action="nav" data-view="lab">Go to Sensitivity Lab</button>
+    </div>
+    <div class="panel" id="savedTool" hidden>
+      <div id="savedList"></div>
+      <button type="button" class="btn ghost" data-action="clear-saved">Clear all saved profiles</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>SensiForge is an unofficial fan-made tuning tool. Not affiliated with PUBG Mobile, Krafton or Tencent. Generated values are starting points — fine-tune in the training ground.</p>
+</footer>
+
+<nav class="bottom-nav" id="bottomNav" aria-label="Mobile">
+  <button type="button" data-action="nav" data-view="lab" class="active">Lab</button>
+  <button type="button" data-action="nav" data-view="devices">Devices</button>
+  <button type="button" data-action="nav" data-view="compare">Compare</button>
+  <button type="button" data-action="nav" data-view="training">Training</button>
+  <button type="button" data-action="nav" data-view="saved">Saved</button>
+</nav>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

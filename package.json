@@ -1,0 +1,13 @@
+{
+  "description": "SensiForge \u2014 PUBG Mobile Sensitivity Lab (unofficial fan tool)",
+  "devDependencies": {
+    "jsdom": "^25.0.0"
+  },
+  "name": "sensiforge",
+  "private": true,
+  "scripts": {
+    "preview": "python3 build-preview.py",
+    "test": "node --test tests/core.test.js tests/dom.test.js"
+  },
+  "version": "2.2.0"
+}
